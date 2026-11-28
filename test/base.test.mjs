@@ -178,3 +178,83 @@ test("メモがない時は、説明の規則を入れない", () => {
 test("設定不足は起動時に止まる", () => {
   assert.throws(() => createBrain({ BRAIN: "openai" }, C));
 });
+
+const mismatchEnv = { BRAIN: "openai", BRAIN_BASE_URL: "https://x/v1", BRAIN_API_KEY: "k", BRAIN_MODEL: "m" };
+const partnerTurn = (text) => ({ role: "user", text: `[Partner, Japanese] ${text}` });
+const judgeTurn = (text) => ({ role: "user", text: `[Judge, English] ${text}` });
+const brainResponse = (data) => Response.json({ choices: [{ message: { content: JSON.stringify(data) } }] });
+const isMismatchCheck = (body) => body.messages[0].content.startsWith("You detect a conflicting premise");
+
+test("食い違いあり：翻訳と並行し、本人の直近6件だけを根拠に日本語の注意と引用を返す", async () => {
+  const quote = "まだ実際のユーザーでは試してないです";
+  const question = "So it has already been tested with users?";
+  const mismatch = { ja: "審査員は「もうユーザーで試した」と受け取っているかも。さっき「まだ試してない」と言ったよ。", quote };
+  const recent = ["見本です", "アプリです", "画面があります", "入力できます", "説明します", quote];
+  let checked, release;
+  const translationStarted = new Promise((resolve) => { release = resolve; });
+  const b = createBrain(mismatchEnv, C, async (u, init) => {
+    const body = JSON.parse(init.body);
+    if (isMismatchCheck(body)) {
+      checked = JSON.parse(body.messages[1].content);
+      // 翻訳が始まるまで判定は返さない。直列ならこのテストは失敗する。
+      await translationStarted;
+      return brainResponse({ mismatch });
+    }
+    release();
+    return brainResponse({ ja: "では、すでにユーザーで試したのですか？", en: "Must not be spoken" });
+  });
+  const r = await b.ask([
+    partnerTurn("古い発言"), ...recent.map(partnerTurn),
+    { role: "assistant", text: "[Partner, Japanese] 本人ではない発言" },
+    judgeTurn(question),
+  ], ["判定には送らない記憶"], "judge");
+  assert.deepEqual(checked, { question, partnerStatements: recent });
+  assert.deepEqual(r.mismatch, mismatch);
+  assert.equal(r.ja, "では、すでにユーザーで試したのですか？");
+  assert.equal(r.en, "");
+  assert.deepEqual(r.remember, []);
+});
+
+test("食い違いなし：注意を付けず、本人のターン・本人の履歴なしでは判定を呼ばない", async () => {
+  let checks = 0;
+  const b = createBrain(mismatchEnv, C, async (u, init) => {
+    if (isMismatchCheck(JSON.parse(init.body))) {
+      checks++;
+      return brainResponse({ mismatch: null });
+    }
+    // 翻訳側が勝手に付けた注意も採用しない。
+    return brainResponse({ ja: "ユーザーで試しましたか？", en: "Not tested yet.", mismatch: { ja: "不要な注意", quote: "見本" } });
+  });
+  const r = await b.ask([partnerTurn("まだ試してないです"), judgeTurn("Have you tested it with users?")], [], "judge");
+  assert.equal("mismatch" in r, false);
+  assert.equal(r.en, "");
+  assert.equal(checks, 1);
+  assert.equal("mismatch" in await b.ask([partnerTurn("まだ試してないです")], [], "me"), false);
+  assert.equal("mismatch" in await b.ask([judgeTurn("Why?")], [], "judge"), false);
+  assert.equal(checks, 1);
+});
+
+test("判定失敗：通信・JSON・引用の不備や時間切れでも翻訳を返す", async (t) => {
+  for (const failure of ["network", "json", "quote", "timeout"]) {
+    await t.test(failure, async () => {
+      let checkSignal;
+      const b = createBrain(mismatchEnv, C, async (u, init) => {
+        if (isMismatchCheck(JSON.parse(init.body))) {
+          checkSignal = init.signal;
+          if (failure === "network") throw new Error("fake network failure");
+          if (failure === "json") return Response.json({ choices: [{ message: { content: "{broken" } }] });
+          if (failure === "quote") return brainResponse({ mismatch: { ja: "食い違うかも", quote: "本人が言っていない発言" } });
+          return new Promise(() => {}); // abort にも応答しない fetch でも上限を守る
+        }
+        return brainResponse({ ja: "では、すでに試したのですか？" });
+      });
+      const start = Date.now();
+      const r = await b.ask([partnerTurn("まだ試してないです"), judgeTurn("So it has already been tested?")], [], "judge");
+      assert.ok(Date.now() - start < 4500);
+      assert.equal(r.ja, "では、すでに試したのですか？");
+      assert.equal(r.en, "");
+      assert.equal("mismatch" in r, false);
+      if (failure === "timeout") assert.equal(checkSignal.aborted, true);
+    });
+  }
+});

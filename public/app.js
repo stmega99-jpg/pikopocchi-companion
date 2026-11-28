@@ -264,6 +264,12 @@ $("form").onsubmit = async (e) => {
     if (who === "judge") {
       say("judge-ja", "訳", out.ja);
       caption(text, out.ja, "judge");
+      if (out.mismatch?.ja) {
+        say("assistant mismatch", "⚠ 相棒→私", `${out.mismatch.ja}\nさっきの発言：「${out.mismatch.quote}」`);
+        if (my !== turn) return; // Stop されたら、注意も文字だけ残す
+        setFace("realization", "neutral");
+        await speakLines(pieces(out.mismatch.ja), { emotion: "realization", intensity: "neutral" });
+      }
       return; // 審査員の質問は声にしない。本人が読んで日本語で答える
     }
     if (out.ja) say("assistant", "相棒→私", out.ja);
