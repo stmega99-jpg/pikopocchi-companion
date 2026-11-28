@@ -36,6 +36,12 @@ Requirements: Node.js 20.12 or later, Chrome, and keys for Perxona Connect, Groq
 
 `npm test` runs the unit tests (no network, no keys needed).
 
+## About the brain
+
+gpt-oss-120b was picked because it is free and fast, before comparing other models. On the day, it tended to answer feelings rather than what was said ("I'm nervous too, leave the English to me"), so the personality text was tuned to reply to the actual words.
+
+A same-day comparison with Qwen 3.8 (27B) on Groq found Qwen's Japanese small talk livelier and faster. It also added things to the English that the partner did not say, and sometimes broke the reply format. The judges hear the English, so the demo keeps gpt-oss. Giving the Japanese chat and the English relay to different models is a possible next step.
+
 ## Not done yet
 
 - Translation accuracy has not been measured.
