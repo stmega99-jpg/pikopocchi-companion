@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Companion</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <section class="stage">
+        <sv-presenter></sv-presenter>
+        <button id="start" disabled>Loading…</button>
+        <div id="caption" hidden><p id="cap-source"></p><p id="cap-target"></p></div>
+      </section>
+      <section class="side">
+        <header>
+          <h1 id="name"></h1>
+          <p id="status" role="status"></p>
+        </header>
+        <ol id="log" aria-live="polite"></ol>
+        <div class="who">
+          <button type="button" class="mic" data-who="me" data-lang="ja-JP" hidden>🎤 私（日本語）</button>
+          <button type="button" class="mic" data-who="judge" data-lang="en-US" hidden>🎤 Judge (EN)</button>
+          <span>文字で送る：</span>
+          <button type="button" data-speaker="me">私</button>
+          <button type="button" data-speaker="judge">Judge</button>
+        </div>
+        <form id="form">
+          <input id="text" autocomplete="off" maxlength="1500" aria-label="Message" disabled />
+          <button id="send" disabled>Send</button>
+          <button type="button" id="stop">Stop</button>
+        </form>
+        <details id="script-box" hidden>
+          <summary>台本</summary>
+          <button type="button" id="next-line">次の行を送る</button>
+          <ol id="script"></ol>
+        </details>
+        <details>
+          <summary>What I remember</summary>
+          <ul id="facts"></ul>
+          <button type="button" id="reset">Forget everything</button>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

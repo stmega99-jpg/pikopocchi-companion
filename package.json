@@ -1,0 +1,10 @@
+{
+  "name": "companion-base",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
