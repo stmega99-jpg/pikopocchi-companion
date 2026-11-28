@@ -22,7 +22,7 @@ Built for AI Tinkerers Tokyo × Perxona, "Build Your Own AI Companion" (2026-11-
 | --- | --- |
 | Body: mouth, gestures, expressions | Perxona Connect Kit (`<sv-presenter>`) |
 | Look | Our own mascot, built from simple shapes in Blender (`avatar/build_mascot.py`), exported as VRM 1.0 and uploaded to Perxona |
-| Voice | ElevenLabs text-to-speech, lip-synced by Perxona (`presentWithAudio`). Falls back to Perxona's own voice |
+| Voice | Perxona's own voice. ElevenLabs text-to-speech (lip-synced by Perxona with `presentWithAudio`) was used on the day; it is now off unless `USE_ELEVENLABS=1` is set |
 | Brain | Replies and explanations: Perxona's hosted chatbot, with a knowledge file. Checks, look-ups and fallback: gpt-oss-120b on Groq through an OpenAI-compatible API |
 | Ears | Chrome speech recognition (Japanese for the partner, English for judges) |
 | Look-ups | Wikipedia (summary and page views), Nager.Date, OpenStreetMap Nominatim, Open-Meteo, Frankfurter, AniList: all keyless (`lib/lookup.mjs`) |
@@ -32,7 +32,7 @@ Other Perxona features in use: the reply's emotion drives the mascot's face (hap
 
 ## Run it
 
-Requirements: Node.js 20.12 or later, Chrome, and keys for Perxona Connect, Groq and (optionally) ElevenLabs.
+Requirements: Node.js 20.12 or later, Chrome, and keys for Perxona Connect and Groq. ElevenLabs is optional and off by default (`USE_ELEVENLABS=1` turns it on).
 
 1. Copy `.env.example` to `.env` and fill in the keys (the comments in the file are in Japanese). Set `BRAIN=openai`, `BRAIN_BASE_URL=https://api.groq.com/openai/v1`, `BRAIN_MODEL=openai/gpt-oss-120b`.
 2. `npm start`

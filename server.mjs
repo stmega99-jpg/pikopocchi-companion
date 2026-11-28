@@ -26,7 +26,8 @@ const brain = createBrain(env, companion);
 // Vercel では書けるのは /tmp だけ（記憶はその場限りになる）
 const onVercel = Boolean(env.VERCEL);
 const memory = openMemory(env.COMPANION_MEMORY || (onVercel ? "/tmp/memory.json" : join(here, "data", "memory.json")));
-const ttsReady = Boolean(env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID);
+// ElevenLabs は有料になったので使わない（USE_ELEVENLABS=1 の時だけ）。ふだんは Perxona 自前の声
+const ttsReady = env.USE_ELEVENLABS === "1" && Boolean(env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID);
 const TYPES = { "index.html": "text/html", "app.js": "text/javascript", "style.css": "text/css" };
 let busy = false;
 
