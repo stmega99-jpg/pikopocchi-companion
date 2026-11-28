@@ -293,11 +293,40 @@ function sendLine(i) {
   const line = config.script?.[i];
   if (!line || !started || $("send").disabled) return;
   if (line.who === "pet") return playPet(line, i);
+  if (line.who === "stats") return playStats(i);
   setSpeaker(line.who);
   $("text").value = line.text;
   nextLine = i + 1;
   markScript();
   $("form").requestSubmit();
+}
+/** 再生回数を読みやすく。切り捨てて「以上」と言う（四捨五入で多く言わない）。 */
+const down = (n, unit) => Math.floor((n / unit) * 10) / 10;
+const enViews = (n) => (n >= 1e9 ? `more than ${down(n, 1e9)} billion` : n >= 1e6 ? `more than ${down(n, 1e6)} million` : n.toLocaleString("en-US"));
+const jaViews = (n) => (n >= 1e8 ? `${down(n, 1e8)}億回以上` : n >= 1e4 ? `${Math.floor(n / 1e4)}万回以上` : `${n.toLocaleString("ja-JP")}回`);
+/** 台本の「ペット動画の人気」：YouTube が返した数をそのまま言う。頭（AI）には数字を作らせない。 */
+async function playStats(i) {
+  hush();
+  $("send").disabled = true;
+  nextLine = i + 1;
+  markScript();
+  try {
+    const r = await fetch("/api/pets");
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+    // YouTube の件数は「およそ」で、100 万で頭打ちになる
+    const many = d.results >= 1e6;
+    const ja = `YouTube でペットの動画を調べたら、${many ? "100万件以上" : `約${d.results.toLocaleString("ja-JP")}件`}あって、いちばん見られている${d.top}本だけで${jaViews(d.topViews)}も再生されてたよ。`;
+    const en = `Pet videos are huge. YouTube shows ${many ? "at least a million" : `about ${d.results.toLocaleString("en-US")}`} results for pet videos, and the ${d.top} most-viewed alone have ${enViews(d.topViews)} views.`;
+    say("assistant", "相棒→私", ja);
+    say("assistant en", "相棒→EN", en);
+    caption("", en, "me");
+    await speakLines([ja, en], { emotion: "excitement", intensity: "neutral" });
+  } catch (err) {
+    say("error", "!", `YouTube: ${err.message}`);
+  } finally {
+    $("send").disabled = false;
+  }
 }
 /** 台本の「犬の声」：頭脳を通さず、用意した行と音を順に話す。 */
 async function playPet(line, i) {
@@ -325,7 +354,7 @@ function showScript() {
       const li = document.createElement("li");
       const b = document.createElement("button");
       b.type = "button";
-      const who = l.who === "pet" ? "🐶" : l.who === "me" ? "私" : "Judge";
+      const who = l.who === "pet" ? "🐶" : l.who === "stats" ? "📈" : l.who === "me" ? "私" : "Judge";
       b.textContent = `${who}${l.draft ? "（仮）" : ""}：${l.text ?? l.label}`;
       b.onclick = () => sendLine(i);
       li.append(b);

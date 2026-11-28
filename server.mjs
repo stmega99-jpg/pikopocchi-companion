@@ -51,7 +51,33 @@ const textOf = (v) => {
   return t;
 };
 
+/**
+ * YouTube でペット動画がどれだけ見られているか。数は YouTube が返したものをそのまま返す（頭に作らせない）。
+ * 検索 1 回で無料枠を 100 使うので、10 分は前の答えを使い回す。
+ */
+let petCache = null;
+async function petStats(query = "pets") {
+  const yt = async (path, params) => {
+    const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key: env.YOUTUBE_API_KEY })}`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw fail(502, `YouTube HTTP ${r.status} ${j.error?.errors?.[0]?.reason ?? ""}`.trim());
+    return j;
+  };
+  const found = await yt("search", { part: "id", q: query, type: "video", order: "viewCount", maxResults: "5" });
+  const ids = (found.items ?? []).map((i) => i.id?.videoId).filter(Boolean);
+  const stats = ids.length ? await yt("videos", { part: "statistics", id: ids.join(",") }) : { items: [] };
+  const views = (stats.items ?? []).map((v) => Number(v.statistics?.viewCount ?? 0));
+  return { query, results: found.pageInfo?.totalResults ?? 0, top: views.length, topViews: views.reduce((a, b) => a + b, 0) };
+}
+
 const routes = {
+  "GET /api/pets": async (req, res) => {
+    if (!env.YOUTUBE_API_KEY) throw fail(501, "YouTube is not configured");
+    if (!petCache || Date.now() - petCache.at > 10 * 60_000) petCache = { at: Date.now(), data: await petStats() };
+    json(res, 200, petCache.data);
+  },
   "GET /api/config": (req, res) =>
     json(res, 200, {
       ...companion,

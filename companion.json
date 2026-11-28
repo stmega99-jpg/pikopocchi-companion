@@ -40,6 +40,11 @@
       "text": "まだ実際のユーザーでは試してないです。今日が初めてです"
     },
     {
+      "who": "stats",
+      "draft": true,
+      "label": "ペット動画の人気（YouTube で調べる）"
+    },
+    {
       "who": "pet",
       "draft": true,
       "label": "犬の鳴き声をそのまま人間の声にするアプリ",
@@ -69,6 +74,7 @@
     "Pikopocchi's body, mouth and gestures run on the Perxona Connect Kit. The voice is ElevenLabs. Replies and translation come from an AI model called gpt-oss-120b, running on Groq. Listening uses Chrome's speech recognition.",
     "Honesty design: the English for the judges contains only what the partner said. A second AI check looks for parts of a judge's question that the partner did not answer, and Pikopocchi says so in a fixed sentence. Judges' questions are not spoken aloud; they are shown on screen in Japanese.",
     "Dog voice: it measures seven things in a bark (pitch, where the sound resonates, brightness, breathiness, roughness, energy, and overall tone colour), splits a speaking voice into parts, copies the measured values onto it, and puts it back together. The conversion was done in advance. Today's bark was made by a computer, not recorded from a real dog. The converted dog voices were checked with speech-to-text, and the words came back as written. This check was only for the dog voice.",
+    "Pet-video numbers come live from the YouTube Data API: the result count YouTube reports for a search for pet videos (an estimate that stops at one million), and the view counts of the five most-viewed results. Pikopocchi reads the numbers as YouTube returns them; no AI makes them up.",
     "Memory: Pikopocchi remembers what the partner tells it, and it can be told to forget with a button on screen.",
     "Translation accuracy has not been measured yet, and it has not been tested with real users yet.",
     "Who built it: the partner planned it, and the code was written by AI (Claude and Gemini)."
