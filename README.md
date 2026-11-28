@@ -22,7 +22,7 @@ Built for AI Tinkerers Tokyo × Perxona, "Build Your Own AI Companion" (2026-11-
 | Body: mouth, gestures, expressions | Perxona Connect Kit (`<sv-presenter>`) |
 | Look | Our own mascot, built from simple shapes in Blender (`avatar/build_mascot.py`), exported as VRM 1.0 and uploaded to Perxona |
 | Voice | ElevenLabs text-to-speech, lip-synced by Perxona (`presentWithAudio`). Falls back to Perxona's own voice |
-| Brain | gpt-oss-120b on Groq through an OpenAI-compatible API, with gpt-oss-20b as a one-time fallback |
+| Brain | Replies: Perxona's hosted chatbot. Checks, look-ups and fallback: gpt-oss-120b on Groq through an OpenAI-compatible API |
 | Ears | Chrome speech recognition (Japanese for the partner, English for judges) |
 | Look-ups | Wikipedia (summary and page views), Nager.Date, OpenStreetMap Nominatim, Open-Meteo, Frankfurter, AniList: all keyless (`lib/lookup.mjs`) |
 | Glue | A small Node server (`server.mjs`, `lib/`) and one page (`public/`) |
@@ -46,6 +46,8 @@ Requirements: Node.js 20.12 or later, Chrome, and keys for Perxona Connect, Groq
 gpt-oss-120b was picked because it is free and fast, before comparing other models. On the day, it tended to answer feelings rather than what was said ("I'm nervous too, leave the English to me"), so the personality text was tuned to reply to the actual words.
 
 A same-day comparison with Qwen 3.8 (27B) on Groq found Qwen's Japanese small talk livelier and faster. It also added things to the English that the partner did not say, and sometimes broke the reply format. The judges hear the English, so the demo keeps gpt-oss. Giving the Japanese chat and the English relay to different models is a possible next step.
+
+Later on the day, with the event's unlimited Perxona credits, replies moved to Perxona's own hosted chatbot (`replyBrain` in `companion.json`). gpt-oss on Groq still runs the unanswered-part check and the look-ups, and takes over a reply if Perxona's chatbot fails. In a same-day check, Perxona's chatbot answered in about 1.3 seconds and kept the English faithful; at first it translated in the partner's voice ("I am very nervous"), which one more rule fixed.
 
 ## Not done yet
 
