@@ -36,6 +36,8 @@ Requirements: Node.js 20.12 or later, Chrome, and keys for Perxona Connect, Groq
 
 `npm test` runs the unit tests (no network, no keys needed).
 
+**On Vercel:** import this repository (framework preset "Other", no build command) and add the same keys as environment variables. `vercel.json` routes every request to `api/index.mjs`, which runs the same handler as `server.mjs`. Memory lives in `/tmp` there, so it resets when the function restarts.
+
 ## About the brain
 
 gpt-oss-120b was picked because it is free and fast, before comparing other models. On the day, it tended to answer feelings rather than what was said ("I'm nervous too, leave the English to me"), so the personality text was tuned to reply to the actual words.

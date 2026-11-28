@@ -22,7 +22,9 @@ for (const k of ["PERXONA_API_BASE_URL", "PERXONA_CONNECT_PUBLISHABLE_KEY"]) {
 }
 
 const brain = createBrain(env, companion);
-const memory = openMemory(env.COMPANION_MEMORY || join(here, "data", "memory.json"));
+// Vercel では書けるのは /tmp だけ（記憶はその場限りになる）
+const onVercel = Boolean(env.VERCEL);
+const memory = openMemory(env.COMPANION_MEMORY || (onVercel ? "/tmp/memory.json" : join(here, "data", "memory.json")));
 const ttsReady = Boolean(env.ELEVENLABS_API_KEY && env.ELEVENLABS_VOICE_ID);
 const TYPES = { "index.html": "text/html", "app.js": "text/javascript", "style.css": "text/css" };
 let busy = false;
@@ -112,13 +114,18 @@ const routes = {
   },
 };
 
-createServer(async (req, res) => {
+/** 1 つの要求をさばく。手元では下の createServer から、Vercel では api/index.mjs から呼ばれる。 */
+export async function handler(req, res) {
   try {
-    // このPCの中からだけ使う。よそのページからの呼び出しは断る。
+    // 手元ではこのPCの中からだけ使う。Vercel では公開の URL で受ける。どちらも、よそのページからの呼び出しは断る。
     const hosts = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
-    if (!hosts.includes(req.headers.host)) throw fail(403, "local only");
-    if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) throw fail(403, "local only");
-    const path = new URL(req.url, "http://x").pathname;
+    if (!onVercel && !hosts.includes(req.headers.host)) throw fail(403, "local only");
+    const origin = req.headers.origin;
+    const own = [req.headers.host, req.headers["x-forwarded-host"]].filter(Boolean).flatMap((h) => [`http://${h}`, `https://${h}`]);
+    if (origin && !own.includes(origin)) throw fail(403, "same origin only");
+    const url = new URL(req.url, "http://x");
+    // Vercel の書き換え（vercel.json）で元の道が __p に入ってくる場合がある
+    const path = url.searchParams.has("__p") ? `/${url.searchParams.get("__p")}` : url.pathname;
     const route = routes[`${req.method} ${path}`];
     if (route) return await route(req, res);
     // 用意した音（犬の声など）。pet/ の中の mp3 だけを返す
@@ -139,10 +146,13 @@ createServer(async (req, res) => {
     if (res.headersSent) res.end();
     else json(res, err.status || 502, { error: err.message, code: err.code });
   }
-}).listen(PORT, "127.0.0.1", () => {
-  console.log(`http://localhost:${PORT}  頭脳=${brain.mode}  声=${ttsReady ? "ElevenLabs" : "Perxona"}`);
-  showCredit();
-});
+}
+
+if (!onVercel)
+  createServer(handler).listen(PORT, "127.0.0.1", () => {
+    console.log(`http://localhost:${PORT}  頭脳=${brain.mode}  声=${ttsReady ? "ElevenLabs" : "Perxona"}`);
+    showCredit();
+  });
 
 /** アバターに話させるたびに Perxona のクレジットが減る。起動時に残りを出す（約10分遅れの値）。 */
 async function showCredit() {

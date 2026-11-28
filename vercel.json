@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/index.mjs": {
+      "includeFiles": "{companion.json,public/**,pet/**}",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index?__p=$1" }]
+}
