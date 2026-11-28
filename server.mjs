@@ -81,6 +81,8 @@ const routes = {
   "GET /api/config": (req, res) =>
     json(res, 200, {
       ...companion,
+      // YouTube の鍵がない時は、押すと失敗するボタンを台本に出さない
+      script: (companion.script ?? []).filter((l) => l.who !== "stats" || env.YOUTUBE_API_KEY),
       persona: undefined,
       brain: brain.mode,
       elevenlabs: ttsReady,
