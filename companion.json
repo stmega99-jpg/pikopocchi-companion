@@ -70,6 +70,56 @@
           "audio": "/pet/dog_en.mp3"
         }
       ]
+    },
+    {
+      "who": "pet",
+      "draft": true,
+      "label": "大型犬でも",
+      "lines": [
+        {
+          "text": "次は、大きい犬。"
+        },
+        {
+          "text": "Next, a big dog."
+        },
+        {
+          "text": "ワン！",
+          "audio": "/pet/big_bark.mp3"
+        },
+        {
+          "text": "こんにちは、はじめまして。しゃべれるようになったよ。",
+          "audio": "/pet/big_ja.mp3"
+        },
+        {
+          "text": "Hello everyone! Nice to meet you. I can talk now.",
+          "audio": "/pet/big_en.mp3"
+        }
+      ]
+    },
+    {
+      "who": "pet",
+      "draft": true,
+      "label": "猫でも",
+      "lines": [
+        {
+          "text": "猫でもやってみたよ。"
+        },
+        {
+          "text": "We tried a cat, too."
+        },
+        {
+          "text": "ニャー！",
+          "audio": "/pet/cat_meow.mp3"
+        },
+        {
+          "text": "こんにちは、はじめまして。しゃべれるようになったよ。",
+          "audio": "/pet/cat_ja.mp3"
+        },
+        {
+          "text": "Hello everyone! Nice to meet you. I can talk now.",
+          "audio": "/pet/cat_en.mp3"
+        }
+      ]
     }
   ],
   "explain": [
