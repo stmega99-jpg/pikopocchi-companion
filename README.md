@@ -4,6 +4,8 @@ A companion for people who can't speak English. The partner speaks Japanese; Pik
 
 Built for AI Tinkerers Tokyo × Perxona, "Build Your Own AI Companion" (2026-11-28).
 
+The public demo on Vercel is closed now. To run it on Vercel again, set `PIKO_OPEN=1`.
+
 ## What it does
 
 - **Speaks for the partner, without adding anything.** The partner talks in Japanese (microphone or typing). Pikopocchi answers the partner with a short line in Japanese, and tells the audience in English what the partner said, and nothing more.

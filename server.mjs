@@ -132,6 +132,11 @@ const routes = {
 
 /** 1 つの要求をさばく。手元では下の createServer から、Vercel では api/index.mjs から呼ばれる。 */
 export async function handler(req, res) {
+  // 公開版は大会のあと閉じた。PIKO_OPEN=1 で開く。手元では関係ない
+  if (onVercel && env.PIKO_OPEN !== "1") {
+    res.writeHead(410, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    return res.end("Pikopocchi was a one-day hackathon demo (2026-11-28). The public demo is closed. The code is on GitHub.");
+  }
   try {
     // 手元ではこのPCの中からだけ使う。Vercel では公開の URL で受ける。どちらも、よそのページからの呼び出しは断る。
     const hosts = [`localhost:${PORT}`, `127.0.0.1:${PORT}`];
